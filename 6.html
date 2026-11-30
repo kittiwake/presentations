@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Человеческий фактор, фишинг, инциденты — Урок 6</title>
+<style>
+  :root{
+    --bg:#0a0e17; --bg2:#111827; --card:#151c2c; --line:#243044;
+    --fg:#e5e9f0; --muted:#8b98ad;
+    --accent:#4f9cf9; --accent2:#38d9a9; --warn:#f5a623; --danger:#ff6b6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 20% -10%,#16213a 0%,var(--bg) 60%);
+    color:var(--fg); overflow:hidden;
+  }
+  .deck{height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}
+  .slide{
+    display:none; width:min(1080px,100%); max-height:92vh; overflow:auto;
+    background:linear-gradient(180deg,var(--card),#111827);
+    border:1px solid var(--line); border-radius:20px;
+    padding:42px 50px; box-shadow:0 24px 70px rgba(0,0,0,.55);
+    animation:fade .35s ease;
+  }
+  .slide.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  h1{font-size:2.5rem;line-height:1.12;margin-bottom:16px;color:#fff;font-weight:800}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font-size:1.65rem;margin-bottom:20px;color:var(--accent);font-weight:700}
+  h2::after{content:"";display:block;width:56px;height:3px;margin-top:8px;background:linear-gradient(90deg,var(--accent),transparent);border-radius:2px}
+  h3{font-size:1.12rem;margin:16px 0 8px;color:var(--accent2);font-weight:600}
+  p,li{font-size:1.06rem;line-height:1.62;color:var(--fg)}
+  ul,ol{margin:10px 0 10px 24px}
+  li{margin:7px 0}
+  .muted{color:var(--muted)}
+  .lead{font-size:1.18rem;color:var(--muted);margin-top:12px}
+  .tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:600;
+       background:rgba(79,156,249,.14);color:var(--accent);border:1px solid rgba(79,156,249,.35);margin-bottom:16px}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;transition:.2s}
+  .card:hover{border-color:rgba(79,156,249,.45);transform:translateY(-2px)}
+  .card h3{margin-top:0}
+  .card.c{border-left:4px solid var(--accent)}
+  .card.i{border-left:4px solid var(--warn)}
+  .card.a{border-left:4px solid var(--accent2)}
+  .card.d{border-left:4px solid var(--danger)}
+  .card .big{font-size:2rem;font-weight:800;line-height:1;margin-bottom:6px}
+  .card.c .big{color:var(--accent)} .card.i .big{color:var(--warn)} .card.a .big{color:var(--accent2)} .card.d .big{color:var(--danger)}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.98rem}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  th{background:#0b1220;color:var(--accent);font-weight:600}
+  tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+
+  .formula{background:#0b1220;border-left:4px solid var(--accent2);padding:14px 18px;border-radius:10px;
+           font-family:ui-monospace,Consolas,monospace;margin:14px 0;color:#a5f3fc;font-size:1.02rem;text-align:left;white-space:pre-wrap;word-break:break-word}
+  .formula.bad{border-left-color:var(--danger);color:#ff9b9b}
+  .formula.good{border-left-color:var(--accent2);color:#6ff0c8}
+  .callout{background:rgba(79,156,249,.08);border:1px solid rgba(79,156,249,.3);border-radius:12px;padding:14px 18px;margin:14px 0}
+  .callout.warn{background:rgba(245,166,35,.08);border-color:rgba(245,166,35,.35)}
+  .callout.danger{background:rgba(255,107,107,.08);border-color:rgba(255,107,107,.35)}
+  .callout.ok{background:rgba(56,217,169,.08);border-color:rgba(56,217,169,.35)}
+
+  .badge{display:inline-block;min-width:26px;text-align:center;padding:2px 8px;border-radius:6px;
+         font-weight:700;font-size:.85rem;margin-right:6px}
+  .b-c{background:rgba(79,156,249,.2);color:#7cb8ff}
+  .b-i{background:rgba(245,166,35,.2);color:#ffc76b}
+  .b-a{background:rgba(56,217,169,.2);color:#6ff0c8}
+  .b-d{background:rgba(255,107,107,.2);color:#ff9b9b}
+
+  .case{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0}
+  .case b{color:var(--accent)}
+  .email{background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:8px 0;
+         font-family:ui-monospace,Consolas,monospace;font-size:.92rem;white-space:pre-wrap;color:#cbd5e1;line-height:1.5}
+
+  .reveal-btn{
+    display:inline-block; margin-top:16px; padding:10px 22px;
+    background:var(--accent); color:#04101f; border:none; border-radius:10px;
+    font-size:1rem; font-weight:700; cursor:pointer; transition:.2s;
+  }
+  .reveal-btn:hover{filter:brightness(1.1); transform:translateY(-1px)}
+  .answers{margin-top:16px}
+
+  .nav{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    display:flex;gap:10px;align-items:center;background:rgba(10,14,23,.85);
+    border:1px solid var(--line);border-radius:999px;padding:8px 14px;backdrop-filter:blur(10px);
+  }
+  .nav button{background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:999px;
+              padding:8px 18px;font-size:1rem;cursor:pointer;transition:.2s}
+  .nav button:hover{background:var(--accent);color:#04101f;border-color:var(--accent)}
+  .nav .counter{color:var(--muted);font-size:.9rem;min-width:74px;text-align:center}
+  .hint{position:fixed;top:14px;right:18px;font-size:.78rem;color:var(--muted);
+        background:rgba(10,14,23,.7);padding:6px 12px;border-radius:8px;border:1px solid var(--line)}
+  .progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));
+            width:0;transition:width .3s;z-index:10}
+
+  @media(max-width:760px){
+    .grid,.grid3{grid-template-columns:1fr}
+    .slide{padding:26px 20px}
+    h1{font-size:1.7rem} h2{font-size:1.3rem}
+    p,li{font-size:.98rem}
+    table{font-size:.85rem}
+    .formula,.email{font-size:.82rem}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="hint">← → · пробел · F — полный экран</div>
+
+<div class="deck" id="deck">
+
+  <!-- 1. ТИТУЛ -->
+  <section class="slide active">
+    <span class="tag">Основы информационных технологий · Урок 6</span>
+    <h1><span class="grad">Человеческий фактор</span><br>фишинг, инциденты, культура</h1>
+    <p class="lead">Почему человек — слабое звено и что с этим делать</p>
+    <div class="grid" style="margin-top:30px">
+      <div>
+        <h3>На этом уроке</h3>
+        <ul>
+          <li>Социальная инженерия: фишинг, вишинг, претекстинг</li>
+          <li>Признаки фишинга</li>
+          <li>Инциденты: реакция по шагам</li>
+          <li>Культура безопасности и чек-лист</li>
+          <li>Разбор писем + мини-проект</li>
+        </ul>
+      </div>
+      <div class="callout danger">
+        <p class="muted">«Технику настроить можно.<br>Человека — сложнее.<br>Именно его и атакуют».</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Социальная инженерия -->
+  <section class="slide">
+    <h2>Социальная инженерия</h2>
+    <p><b>Манипуляция человеком</b>, чтобы он <b>сам</b> нарушил безопасность: ввёл пароль, перешёл по ссылке, отдал данные.</p>
+    <table>
+      <tr><th>Вид</th><th>Что это</th><th>Пример</th></tr>
+      <tr><td><b>Фишинг</b></td><td>Поддельное письмо/сайт</td><td>«Аккаунт заблокирован, подтвердите»</td></tr>
+      <tr><td><b>Вишинг</b></td><td>Фишинг по телефону</td><td>«Служба банка, назовите код из SMS»</td></tr>
+      <tr><td><b>Претекстинг</b></td><td>Легенда, чтобы выдать данные</td><td>«Я из IT, дайте пароль»</td></tr>
+      <tr><td><b>Baiting</b></td><td>Приманка</td><td>Флешка «Зарплаты 2024»</td></tr>
+      <tr><td><b>Tailgating</b></td><td>Проход за сотрудником</td><td>«Придержите дверь»</td></tr>
+      <tr><td><b>Quid pro quo</b></td><td>Услуга за данные</td><td>«Помогу настроить, дайте доступ»</td></tr>
+    </table>
+  </section>
+
+  <!-- 3. Признаки фишинга -->
+  <section class="slide">
+    <h2>Признаки фишинга</h2>
+    <ol>
+      <li><b>Домен</b> не совпадает: <code>sberbank-online.ru</code> вместо <code>sberbank.ru</code></li>
+      <li><b>Срочность</b>: «Немедленно!», «Аккаунт будет удалён!»</li>
+      <li><b>Ошибки</b>: опечатки, странные формулировки</li>
+      <li><b>Ссылка</b> ведёт не туда (наведите курсор)</li>
+      <li><b>Просят данные</b>: пароль, код из SMS, CVV</li>
+      <li><b>Вложение</b> подозрительное: <code>.exe</code>, <code>.zip</code>, макросы</li>
+      <li><b>Отправитель</b> странный: <code>support@bank-security.ru</code></li>
+      <li><b>Приветствие</b> общее: «Уважаемый клиент»</li>
+    </ol>
+    <div class="callout warn">
+      <b>Главное:</b> пауза + проверка. Фишинг атакует <b>эмоции</b>, а не технику.
+    </div>
+  </section>
+
+  <!-- 4. Пример разбора фишинга -->
+  <section class="slide">
+    <h2>Пример разбора фишинга</h2>
+    <div class="email">От: support@sberbank-online.ru
+Тема: Ваш аккаунт заблокирован!
+
+Уважаемый клиент!
+Ваш аккаунт будет удалён через 24 часа.
+Подтвердите данные: http://sberbank-online.ru/verify
+Введите логин, пароль и код из SMS.</div>
+    <button class="reveal-btn" onclick="toggle('ans1', this)">Показать признаки</button>
+    <div class="answers" id="ans1" hidden>
+      <div class="callout danger">
+        <ul>
+          <li><b>Домен</b> <code>sberbank-online.ru</code> — не <code>sberbank.ru</code></li>
+          <li><b>Срочность</b> — «24 часа»</li>
+          <li><b>Просят пароль и код из SMS</b> — банк никогда не просит</li>
+          <li><b>HTTP</b> (не HTTPS) и поддельный домен</li>
+          <li><b>Общее приветствие</b> — «Уважаемый клиент»</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout ok">
+      <b>Что делать:</b> не переходить, не вводить, проверить через официальное приложение, сообщить в банк, удалить.
+    </div>
+  </section>
+
+  <!-- 5. Почему фишинг работает -->
+  <section class="slide">
+    <h2>Почему фишинг работает</h2>
+    <div class="grid3">
+      <div class="card d"><h3>Срочность</h3><p>«Некогда думать»</p></div>
+      <div class="card d"><h3>Авторитет</h3><p>«Банк», «налоговая», «IT»</p></div>
+      <div class="card d"><h3>Страх</h3><p>«Аккаунт удалят», «штраф»</p></div>
+      <div class="card d"><h3>Любопытство</h3><p>«Наследство», «приз»</p></div>
+      <div class="card d"><h3>Доверие</h3><p>Знакомый отправитель (взломан)</p></div>
+      <div class="card a"><h3>Защита</h3><p>Пауза + проверка домена + не вводить пароль по просьбе</p></div>
+    </div>
+  </section>
+
+  <!-- 6. Инциденты -->
+  <section class="slide">
+    <h2>Инциденты безопасности</h2>
+    <p><b>Инцидент</b> — нарушение безопасности: утечка, взлом, вредоносное ПО, фишинг, DDoS.</p>
+    <h3>Этапы реакции</h3>
+    <table>
+      <tr><th>Этап</th><th>Что делать</th></tr>
+      <tr><td><b>1. Обнаружение</b></td><td>Заметить: алерты, логи, жалобы</td></tr>
+      <tr><td><b>2. Локализация</b></td><td>Ограничить ущерб: отключить от сети, заблокировать аккаунт</td></tr>
+      <tr><td><b>3. Устранение</b></td><td>Убрать причину: закрыть уязвимость, сменить пароли</td></tr>
+      <tr><td><b>4. Восстановление</b></td><td>Вернуть работу: восстановить из бэкапа</td></tr>
+      <tr><td><b>5. Разбор</b></td><td>Понять, что произошло, как не допустить снова</td></tr>
+    </table>
+    <div class="callout warn">
+      <b>Ключевое:</b> не паниковать, действовать по плану, документировать.
+    </div>
+  </section>
+
+  <!-- 7. Что делать при инциденте -->
+  <section class="slide">
+    <h2>Что делать при инциденте</h2>
+    <div class="grid">
+      <div class="card i">
+        <h3>Украли пароль от почты</h3>
+        <ol>
+          <li>Сменить пароль (с другого устройства)</li>
+          <li>Включить 2FA</li>
+          <li>Проверить пересылку, автоответ, правила</li>
+          <li>Выйти со всех устройств</li>
+          <li>Сообщить контактам</li>
+        </ol>
+      </div>
+      <div class="card d">
+        <h3>Вирус-шифровальщик</h3>
+        <ol>
+          <li>Отключить от сети</li>
+          <li>Не платить выкуп</li>
+          <li>Восстановить из бэкапа</li>
+          <li>Проверить антивирусом</li>
+          <li>Сообщить в поддержку</li>
+        </ol>
+      </div>
+    </div>
+    <div class="card c" style="margin-top:16px">
+      <h3>Потеряли ноутбук</h3>
+      <p>Удалённо заблокировать/стереть → сменить пароли → сообщить в компанию → проверить, было ли шифрование.</p>
+    </div>
+  </section>
+
+  <!-- 8. Логирование и мониторинг -->
+  <section class="slide">
+    <h2>Логирование и мониторинг</h2>
+    <p><b>Зачем:</b> чтобы <b>заметить</b> инцидент и <b>понять</b>, что произошло.</p>
+    <div class="grid">
+      <div>
+        <h3>Что логировать</h3>
+        <ul>
+          <li>Входы (успешные и неуспешные)</li>
+          <li>Доступ к данным</li>
+          <li>Изменения прав</li>
+          <li>Ошибки</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Что мониторить</h3>
+        <ul>
+          <li>Аномалии: вход из другой страны</li>
+          <li>Много неудачных попыток</li>
+          <li>Подозрительное поведение</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout danger">
+      Логи <b>без секретов</b> (пароли, токены). И <b>защищать</b> логи — злоумышленник может их удалить.
+    </div>
+  </section>
+
+  <!-- 9. Культура безопасности -->
+  <section class="slide">
+    <h2>Культура безопасности</h2>
+    <p><b>Привычки и правила</b>, которые снижают риск.</p>
+    <div class="grid3">
+      <div class="card c"><h3>Обучение</h3><p>Тренинги, разбор фишинга, симуляции</p></div>
+      <div class="card i"><h3>Политики</h3><p>Пароли, 2FA, доступ, бэкапы, реакция</p></div>
+      <div class="card a"><h3>2FA везде</h3><p>Где можно — включить</p></div>
+      <div class="card c"><h3>Регулярность</h3><p>Обновления, бэкапы, проверки</p></div>
+      <div class="card i"><h3>Проверка</h3><p>«Проверь домен», «перезвони», «не спеши»</p></div>
+      <div class="card a"><h3>Сообщение</h3><p>«Если подозрительно — сообщи» без страха наказания</p></div>
+    </div>
+  </section>
+
+  <!-- 10. Чек-лист: личные устройства -->
+  <section class="slide">
+    <h2>Чек-лист: личные устройства</h2>
+    <ol>
+      <li><b>Шифрование диска</b> включено</li>
+      <li><b>2FA</b> на основных аккаунтах</li>
+      <li><b>Менеджер паролей</b> (уникальные пароли)</li>
+      <li><b>Обновления</b> автоматически</li>
+      <li><b>Бэкап 3-2-1</b> и проверка восстановления</li>
+      <li><b>Экран блокировки</b> (PIN/биометрия)</li>
+      <li><b>«Найти устройство»</b> включено</li>
+      <li><b>HTTPS/VPN</b> в открытых сетях</li>
+      <li><b>Ревизия разрешений</b> приложений</li>
+      <li><b>Не переходить</b> по подозрительным ссылкам</li>
+    </ol>
+    <div class="callout ok">
+      Это <b>минимум</b>. Начните с 1–3, остальное — по мере возможностей.
+    </div>
+  </section>
+
+  <!-- 11. Чек-лист: организации -->
+  <section class="slide">
+    <h2>Чек-лист: организации</h2>
+    <div class="grid">
+      <div>
+        <ol>
+          <li><b>Политика паролей</b> + 2FA</li>
+          <li><b>Минимум привилегий</b> (RBAC)</li>
+          <li><b>Сегментация сети</b> (VLAN)</li>
+          <li><b>Шифрование</b> данных</li>
+          <li><b>Бэкапы 3-2-1</b> + проверка</li>
+        </ol>
+      </div>
+      <div>
+        <ol start="6">
+          <li><b>Логирование</b> и мониторинг</li>
+          <li><b>Обучение</b> сотрудников</li>
+          <li><b>План реакции</b> на инцидент</li>
+          <li><b>Обновления</b> и патчи</li>
+          <li><b>Аудит</b> доступа</li>
+        </ol>
+      </div>
+    </div>
+    <div class="callout warn">
+      Техника защищает <b>до предела</b>. Человек — <b>последняя линия</b> и <b>слабое звено</b>. Культура снижает вероятность ошибки.
+    </div>
+  </section>
+
+  <!-- 12. Практика: письмо 1 -->
+  <section class="slide">
+    <h2>Практика: письмо 1</h2>
+    <div class="email">От: hr@company.com
+Тема: Зарплаты за декабрь
+
+Коллеги, во вложении зарплатная ведомость.
+Откройте файл: зарплаты_2024.xlsx.exe</div>
+    <button class="reveal-btn" onclick="toggle('ans2', this)">Показать разбор</button>
+    <div class="answers" id="ans2" hidden>
+      <div class="callout danger">
+        <b>Признаки:</b> двойное расширение <code>.xlsx.exe</code> (это программа, не таблица), приманка «зарплаты», вложение.
+        <br><b>Что делать:</b> не открывать, сообщить в IT/безопасность.
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. Практика: письмо 2 -->
+  <section class="slide">
+    <h2>Практика: письмо 2</h2>
+    <div class="email">От: директор@company.com
+Тема: Срочно
+
+Я на встрече, нужно перевести 50 000 руб. на счёт.
+Реквизиты во вложении. Не звоните, я занят.</div>
+    <button class="reveal-btn" onclick="toggle('ans3', this)">Показать разбор</button>
+    <div class="answers" id="ans3" hidden>
+      <div class="callout danger">
+        <b>Признаки:</b> срочность, «не звоните» (чтобы не проверили), сумма, вложение. Это <b>претекстинг / CEO-fraud</b>.
+        <br><b>Что делать:</b> <b>перезвонить</b> директору по известному номеру, не переводить.
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. Практика: письмо 3 -->
+  <section class="slide">
+    <h2>Практика: письмо 3</h2>
+    <div class="email">От: support@microsoft.com
+Тема: Ваша подписка истекает
+
+Продлите подписку: https://microsoft.com-renew.ru</div>
+    <button class="reveal-btn" onclick="toggle('ans4', this)">Показать разбор</button>
+    <div class="answers" id="ans4" hidden>
+      <div class="callout danger">
+        <b>Признаки:</b> домен <code>microsoft.com-renew.ru</code> (не <code>microsoft.com</code>), срочность.
+        <br><b>Что делать:</b> не переходить, проверить подписку на официальном сайте.
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. Практика: письмо 4 -->
+  <section class="slide">
+    <h2>Практика: письмо 4</h2>
+    <div class="email">От: no-reply@bank.com
+Тема: Код подтверждения
+
+Ваш код: 123456. Никому не сообщайте.</div>
+    <button class="reveal-btn" onclick="toggle('ans5', this)">Показать разбор</button>
+    <div class="answers" id="ans5" hidden>
+      <div class="callout ok">
+        <b>Это нормальное письмо</b> — код для вас. <b>Но:</b> если кто-то <b>звонит</b> и просит этот код — это <b>вишинг</b>. Никому не сообщайте код.
+      </div>
+    </div>
+  </section>
+
+  <!-- 16. Мини-проверка -->
+  <section class="slide">
+    <h2>Мини-проверка</h2>
+    <div class="case"><b>1.</b> Почему человек — слабое звено?</div>
+    <div class="case"><b>2.</b> Назовите 5 признаков фишинга.</div>
+    <div class="case"><b>3.</b> Чем вишинг отличается от фишинга?</div>
+    <div class="case"><b>4.</b> Назовите этапы реакции на инцидент.</div>
+    <div class="case"><b>5.</b> Что такое культура безопасности?</div>
+    <button class="reveal-btn" onclick="toggle('ans6', this)">Показать ответы</button>
+    <div class="callout ok answers" id="ans6" hidden>
+      <b>1.</b> Технику настроить можно, человек всё равно нажмёт/введёт/отдаст.<br>
+      <b>2.</b> Домен, срочность, ошибки, просьба пароля/SMS, подозрительное вложение.<br>
+      <b>3.</b> Вишинг — по телефону; фишинг — письмо/сайт.<br>
+      <b>4.</b> Обнаружение → локализация → устранение → восстановление → разбор.<br>
+      <b>5.</b> Привычки и правила: обучение, политики, 2FA, регулярность, сообщение.
+    </div>
+  </section>
+
+  <!-- 17. Итоги курса -->
+  <section class="slide">
+    <h2>Итоги курса</h2>
+    <table>
+      <tr><th>Урок</th><th>Тема</th><th>Ключевое</th></tr>
+      <tr><td>1</td><td>ИБ, модель CIA</td><td>Конфиденциальность, целостность, доступность; риск</td></tr>
+      <tr><td>2</td><td>Аутентификация</td><td>Пароли, хеши, 2FA, RBAC, минимум привилегий</td></tr>
+      <tr><td>3</td><td>Сетевая безопасность</td><td>HTTPS, VPN, firewall, Wi-Fi</td></tr>
+      <tr><td>4</td><td>Веб и API</td><td>OWASP, инъекции, XSS, CSRF, IDOR</td></tr>
+      <tr><td>5</td><td>Данные</td><td>Шифрование, хеш, подпись, бэкап 3-2-1</td></tr>
+      <tr><td>6</td><td>Человек</td><td>Фишинг, инциденты, культура, чек-лист</td></tr>
+    </table>
+    <div class="callout ok">
+      <b>Сквозные идеи:</b> эшелонированная защита · минимум привилегий · человек — слабое звено · регулярность · не паниковать.
+    </div>
+  </section>
+
+  <!-- 18. Финал -->
+  <section class="slide">
+    <h2>Спасибо за внимание</h2>
+    <p class="lead">Вопросы?</p>
+    <div class="callout ok" style="margin-top:24px">
+      <b>Итоговый проект:</b> чек-лист безопасности (10–15 пунктов) + защита перед группой.
+    </div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="Назад">←</button>
+  <span class="counter" id="counter">1 / 18</span>
+  <button id="next" aria-label="Вперёд">→</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s,k) => s.classList.toggle('active', k === i));
+    counter.textContent = (i+1) + ' / ' + slides.length;
+    progress.style.width = ((i+1)/slides.length*100) + '%';
+    slides[i].scrollTop = 0;
+  }
+  document.getElementById('next').onclick = () => show(i+1);
+  document.getElementById('prev').onclick = () => show(i-1);
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight',' ','PageDown'].includes(e.key)) { e.preventDefault(); show(i+1); }
+    if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); show(i-1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length-1);
+    if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+
+  let x0 = null;
+  document.addEventListener('touchstart', e => x0 = e.touches[0].clientX, {passive:true});
+  document.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1));
+    x0 = null;
+  }, {passive:true});
+
+  function toggle(id, btn){
+    const el = document.getElementById(id);
+    el.hidden = !el.hidden;
+    btn.textContent = el.hidden ? 'Показать ответ' : 'Скрыть ответ';
+  }
+
+  show(0);
+</script>
+</body>
+</html>
