@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delphi — основы работы (презентация)</title>
+<style>
+  :root{
+    --bg:#0b1a2b;
+    --panel:#16324f;
+    --panel2:#1e4066;
+    --titlebar:#2b5f8a;
+    --titlebar2:#0d2a44;
+    --accent:#f2c500;      /* жёлтый Borland */
+    --accent2:#ff6b35;
+    --text:#e8eef5;
+    --muted:#9fb3c8;
+    --code-bg:#0e2233;
+    --green:#3ddc84;
+    --border:#2f5a80;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",Tahoma,Verdana,sans-serif;
+    background:
+      radial-gradient(circle at 20% 0%, #123456 0%, transparent 40%),
+      radial-gradient(circle at 90% 100%, #14324f 0%, transparent 45%),
+      var(--bg);
+    color:var(--text);
+    overflow:hidden;
+  }
+
+  /* ===== Верхняя панель-«меню» ===== */
+  .menubar{
+    position:fixed;top:0;left:0;right:0;height:38px;z-index:50;
+    display:flex;align-items:center;gap:4px;
+    padding:0 12px;
+    background:linear-gradient(180deg,var(--titlebar),var(--titlebar2));
+    border-bottom:2px solid var(--accent);
+    font-size:13px;
+    box-shadow:0 2px 12px rgba(0,0,0,.5);
+  }
+  .menubar .logo{
+    font-weight:800;color:var(--accent);letter-spacing:1px;
+    margin-right:14px;font-size:15px;
+  }
+  .menubar .menu-item{
+    padding:4px 10px;border-radius:4px;color:#cfe0f0;cursor:default;
+  }
+  .menubar .menu-item:hover{background:rgba(255,255,255,.08)}
+  .menubar .spacer{flex:1}
+  .menubar .slide-count{
+    color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums;
+  }
+
+  /* ===== Контейнер слайдов ===== */
+  .deck{
+    position:absolute;inset:38px 0 58px 0;
+    display:flex;align-items:center;justify-content:center;
+    padding:16px;
+  }
+  .slide{
+    display:none;
+    width:min(1100px,96vw);
+    height:min(640px,100%);
+    background:linear-gradient(180deg,var(--panel),#122a44);
+    border:1px solid var(--border);
+    border-radius:10px;
+    box-shadow:0 20px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05);
+    overflow:hidden;
+    position:relative;
+    flex-direction:column;
+  }
+  .slide.active{display:flex;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  /* «Заголовок окна» слайда */
+  .slide-titlebar{
+    height:44px;flex:none;
+    display:flex;align-items:center;gap:10px;
+    padding:0 14px;
+    background:linear-gradient(180deg,var(--titlebar),var(--titlebar2));
+    border-bottom:1px solid var(--border);
+    font-weight:700;font-size:16px;
+  }
+  .slide-titlebar .dots{display:flex;gap:6px;margin-right:6px}
+  .slide-titlebar .dot{width:11px;height:11px;border-radius:50%}
+  .dot.r{background:#ff5f56}.dot.y{background:#ffbd2e}.dot.g{background:#27c93f}
+  .slide-titlebar .tb-title{flex:1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+  .slide-titlebar .tb-tag{
+    font-size:11px;font-weight:600;color:#0b1a2b;
+    background:var(--accent);padding:3px 9px;border-radius:10px;
+  }
+
+  /* Тело слайда */
+  .slide-body{
+    flex:1;overflow:auto;padding:26px 32px;
+    font-size:18px;line-height:1.55;
+  }
+  .slide-body::-webkit-scrollbar{width:10px}
+  .slide-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px}
+
+  h2{font-size:26px;color:var(--accent);margin-bottom:14px}
+  h3{font-size:20px;color:#8fd0ff;margin:16px 0 8px}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 24px}
+  li{margin:5px 0}
+  strong{color:#fff}
+  .muted{color:var(--muted)}
+  .accent{color:var(--accent);font-weight:700}
+
+  /* Код */
+  pre,code{
+    font-family:Consolas,"Courier New",monospace;
+  }
+  pre{
+    background:var(--code-bg);
+    border:1px solid var(--border);
+    border-left:4px solid var(--accent);
+    border-radius:6px;
+    padding:14px 16px;
+    font-size:14px;line-height:1.5;
+    overflow:auto;margin:12px 0;
+    color:#d8e8f7;
+  }
+  code.inline{
+    background:var(--code-bg);padding:2px 6px;border-radius:4px;
+    font-size:.92em;color:#ffd76e;border:1px solid var(--border);
+  }
+  .kw{color:#7fb4ff}.str{color:#a8e6a3}.num{color:#ffb86c}.cm{color:#7d93a8;font-style:italic}
+
+  /* «Окна»-колонки */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}
+  .cols.three{grid-template-columns:1fr 1fr 1fr}
+  .panel{
+    background:linear-gradient(180deg,var(--panel2),#14304e);
+    border:1px solid var(--border);border-radius:8px;padding:14px 16px;
+  }
+  .panel .panel-title{
+    font-weight:700;color:var(--accent);margin-bottom:8px;font-size:15px;
+    text-transform:uppercase;letter-spacing:.5px;
+  }
+
+  /* Таблицы */
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:left}
+  th{background:var(--titlebar);color:#fff}
+  tr:nth-child(even) td{background:rgba(255,255,255,.03)}
+
+  /* Титульный слайд */
+  .title-slide{
+    text-align:center;justify-content:center;align-items:center;
+  }
+  .title-slide .slide-body{
+    display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+  }
+  .delphi-logo{
+    font-size:64px;font-weight:900;letter-spacing:4px;
+    background:linear-gradient(180deg,#ffd94a,#ff8a00);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 6px 30px rgba(255,150,0,.35);
+    margin-bottom:6px;
+  }
+  .title-slide h1{font-size:34px;color:#fff;margin:8px 0}
+  .title-slide .sub{font-size:19px;color:var(--muted);max-width:720px}
+  .chips{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;justify-content:center}
+  .chip{
+    background:rgba(242,197,0,.12);border:1px solid var(--accent);
+    color:var(--accent);padding:6px 14px;border-radius:20px;font-size:14px;font-weight:600;
+  }
+
+  /* Блиц-ответ (details) */
+  details{
+    background:var(--code-bg);border:1px solid var(--border);border-radius:6px;
+    padding:10px 14px;margin:8px 0;
+  }
+  summary{cursor:pointer;font-weight:700;color:#8fd0ff}
+  details[open] summary{color:var(--green);margin-bottom:6px}
+
+  /* Нижняя панель навигации */
+  .navbar{
+    position:fixed;left:0;right:0;bottom:0;height:58px;z-index:50;
+    display:flex;align-items:center;gap:10px;padding:0 18px;
+    background:linear-gradient(180deg,var(--titlebar2),#081522);
+    border-top:2px solid var(--accent);
+  }
+  .nav-btn{
+    background:linear-gradient(180deg,#2e6ea3,#1b4a72);
+    border:1px solid #4a86b8;color:#fff;font-weight:700;
+    padding:8px 16px;border-radius:6px;cursor:pointer;font-size:14px;
+    transition:.15s;user-select:none;
+  }
+  .nav-btn:hover{filter:brightness(1.2);transform:translateY(-1px)}
+  .nav-btn:active{transform:translateY(0)}
+  .nav-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .progress{
+    flex:1;height:8px;background:#0a1c2e;border-radius:6px;overflow:hidden;
+    border:1px solid var(--border);
+  }
+  .progress > i{
+    display:block;height:100%;width:0;
+    background:linear-gradient(90deg,#ff8a00,var(--accent));
+    transition:width .3s ease;
+  }
+  .hint{font-size:12px;color:var(--muted);white-space:nowrap}
+
+  /* Индикатор «слайд N из M» */
+  .counter{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;min-width:70px;text-align:center}
+
+  @media (max-width:820px){
+    .slide-body{padding:18px;font-size:16px}
+    .cols,.cols.three{grid-template-columns:1fr}
+    .delphi-logo{font-size:44px}
+    .slide-titlebar .tb-tag{display:none}
+    .hint{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- Верхнее «меню» в стиле Delphi -->
+<div class="menubar">
+  <span class="logo">DELPHI</span>
+  <span class="menu-item">Файл</span>
+  <span class="menu-item">Правка</span>
+  <span class="menu-item">Вид</span>
+  <span class="menu-item">Проект</span>
+  <span class="menu-item">Запуск</span>
+  <span class="menu-item">Компонент</span>
+  <span class="spacer"></span>
+  <span class="slide-count" id="menuCounter">1 / 16</span>
+</div>
+
+<!-- Колода слайдов -->
+<div class="deck" id="deck">
+
+  <!-- 1. Титульный -->
+  <section class="slide active title-slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Delphi — система программирования задач на Object Pascal</span>
+      <span class="tb-tag">Лекция</span>
+    </div>
+    <div class="slide-body">
+      <div class="delphi-logo">DELPHI</div>
+      <h1>Основы работы в среде Delphi</h1>
+      <p class="sub">Object Pascal • визуальное проектирование • компонентный подход • событийная модель</p>
+      <div class="chips">
+        <span class="chip">RAD</span>
+        <span class="chip">VCL</span>
+        <span class="chip">Object Pascal</span>
+        <span class="chip">События</span>
+        <span class="chip">Компоненты</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Что такое Delphi -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Что такое Delphi и зачем она нужна</span>
+      <span class="tb-tag">Теория</span>
+    </div>
+    <div class="slide-body">
+      <h2>Delphi — среда быстрой разработки</h2>
+      <p><strong>Delphi</strong> — RAD-среда (Rapid Application Development) от Borland/Embarcadero на языке <span class="accent">Object Pascal</span>.</p>
+      <div class="cols">
+        <div class="panel">
+          <div class="panel-title">Turbo Pascal</div>
+          <ul>
+            <li>Консольные программы (DOS)</li>
+            <li>Ввод-вывод: <code class="inline">readln/writeln</code></li>
+            <li>Линейное выполнение</li>
+            <li>Один файл <code class="inline">.pas</code></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Delphi</div>
+          <ul>
+            <li>Windows-приложения с GUI</li>
+            <li>Компоненты: Edit, Label, Button</li>
+            <li>Событийная модель</li>
+            <li>Проект: <code class="inline">.dpr + .pas + .dfm</code></li>
+          </ul>
+        </div>
+      </div>
+      <h3>Ключевые идеи RAD</h3>
+      <ul>
+        <li><strong>Визуальное проектирование</strong> — интерфейс «рисуется» мышью</li>
+        <li><strong>Компонентный подход</strong> — готовые элементы из палитры</li>
+        <li><strong>События</strong> — программа реагирует на действия пользователя</li>
+        <li><strong>Нативная компиляция</strong> — быстрые exe-файлы</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. Интерфейс -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Интерфейс среды Delphi</span>
+      <span class="tb-tag">Теория</span>
+    </div>
+    <div class="slide-body">
+      <h2>Основные окна среды</h2>
+      <table>
+        <tr><th>Окно</th><th>Назначение</th></tr>
+        <tr><td><strong>Палитра компонентов</strong></td><td>Вкладки Standard, Additional, System — наборы компонентов</td></tr>
+        <tr><td><strong>Форма (Form)</strong></td><td>Визуальное окно приложения, на неё кладутся компоненты</td></tr>
+        <tr><td><strong>Инспектор объектов</strong></td><td>Вкладки <em>Properties</em> (свойства) и <em>Events</em> (события)</td></tr>
+        <tr><td><strong>Редактор кода</strong></td><td>Исходный код Object Pascal, заготовки обработчиков</td></tr>
+        <tr><td><strong>Менеджер проекта</strong></td><td>Список файлов проекта</td></tr>
+      </table>
+      <h3>Горячие клавиши</h3>
+      <p><code class="inline">F12</code> — Форма ↔ Код &nbsp;•&nbsp; <code class="inline">F9</code> — запуск &nbsp;•&nbsp; <code class="inline">F8</code> — шаг с заходом &nbsp;•&nbsp; <code class="inline">F7</code> — шаг с обходом &nbsp;•&nbsp; <code class="inline">Ctrl+F2</code> — стоп &nbsp;•&nbsp; <code class="inline">F5</code> — точка останова</p>
+    </div>
+  </section>
+
+  <!-- 4. Структура проекта -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Структура проекта Delphi</span>
+      <span class="tb-tag">Теория</span>
+    </div>
+    <div class="slide-body">
+      <h2>Файлы проекта</h2>
+      <table>
+        <tr><th>Файл</th><th>Содержимое</th></tr>
+        <tr><td><code class="inline">Project1.dpr</code></td><td>Главный файл — точка входа, создаёт формы</td></tr>
+        <tr><td><code class="inline">Unit1.pas</code></td><td>Модуль формы: класс <code class="inline">TForm1</code>, обработчики</td></tr>
+        <tr><td><code class="inline">Unit1.dfm</code></td><td>Описание формы и компонентов (авто)</td></tr>
+        <tr><td><code class="inline">Project1.exe</code></td><td>Скомпилированное приложение</td></tr>
+      </table>
+      <h3>Главный файл проекта (.dpr)</h3>
+<pre><span class="kw">program</span> Project1;
+<span class="kw">uses</span> Forms, Unit1 <span class="kw">in</span> <span class="str">'Unit1.pas'</span> {Form1};
+{$R *.res}
+<span class="kw">begin</span>
+  Application.Initialize;
+  Application.CreateForm(TForm1, Form1);
+  Application.Run;
+<span class="kw">end</span>.</pre>
+    </div>
+  </section>
+
+  <!-- 5. Структура модуля -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Структура модуля (unit)</span>
+      <span class="tb-tag">Код</span>
+    </div>
+    <div class="slide-body">
+      <h2>Обязательные секции модуля</h2>
+<pre><span class="kw">unit</span> Unit1;
+
+<span class="kw">interface</span>   {<span class="cm">объявления, видимые другим модулям</span>}
+<span class="kw">uses</span> Windows, Messages, SysUtils, Classes, Forms, Controls, StdCtrls;
+
+<span class="kw">type</span>
+  TForm1 = <span class="kw">class</span>(TForm)
+    Button1: TButton;
+    Edit1: TEdit;
+    <span class="kw">procedure</span> Button1Click(Sender: TObject);
+  <span class="kw">private</span>
+  <span class="kw">public</span>
+  <span class="kw">end</span>;
+
+<span class="kw">var</span> Form1: TForm1;
+
+<span class="kw">implementation</span>   {<span class="cm">реализация — код обработчиков</span>}
+{$R *.dfm}
+
+<span class="kw">procedure</span> TForm1.Button1Click(Sender: TObject);
+<span class="kw">begin</span>
+  {<span class="cm">реакция на щелчок</span>}
+<span class="kw">end</span>;
+
+<span class="kw">end</span>.</pre>
+      <p class="muted">Правило: между <code class="inline">interface</code> и <code class="inline">implementation</code> — только объявления; тела процедур — в <code class="inline">implementation</code>.</p>
+    </div>
+  </section>
+
+  <!-- 6. Компоненты -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Компоненты: свойства, события, методы</span>
+      <span class="tb-tag">Теория</span>
+    </div>
+    <div class="slide-body">
+      <h2>Три характеристики компонента</h2>
+      <div class="cols three">
+        <div class="panel">
+          <div class="panel-title">Свойства</div>
+          <p class="muted">Настройки</p>
+          <ul>
+            <li><code class="inline">Caption</code></li>
+            <li><code class="inline">Width</code>, <code class="inline">Left</code></li>
+            <li><code class="inline">Enabled</code>, <code class="inline">Visible</code></li>
+            <li><code class="inline">Font</code></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="panel-title">События</div>
+          <p class="muted">Реакции</p>
+          <ul>
+            <li><code class="inline">OnClick</code></li>
+            <li><code class="inline">OnKeyPress</code></li>
+            <li><code class="inline">OnChange</code></li>
+            <li><code class="inline">OnTimer</code></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Методы</div>
+          <p class="muted">Действия</p>
+          <ul>
+            <li><code class="inline">Show</code>, <code class="inline">Hide</code></li>
+            <li><code class="inline">SetFocus</code></li>
+            <li><code class="inline">Clear</code></li>
+          </ul>
+        </div>
+      </div>
+      <h3>Основные компоненты (вкладка Standard)</h3>
+      <table>
+        <tr><th>Компонент</th><th>Для чего</th></tr>
+        <tr><td><code class="inline">TLabel</code></td><td>Текст-подпись (не редактируется)</td></tr>
+        <tr><td><code class="inline">TEdit</code></td><td>Поле ввода одной строки</td></tr>
+        <tr><td><code class="inline">TMemo</code></td><td>Многострочное поле</td></tr>
+        <tr><td><code class="inline">TButton</code></td><td>Кнопка</td></tr>
+        <tr><td><code class="inline">TComboBox</code></td><td>Раскрывающийся список</td></tr>
+        <tr><td><code class="inline">TTimer</code></td><td>Периодические события OnTimer</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 7. Событийная модель -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Событийная модель: как работает программа</span>
+      <span class="tb-tag">Теория</span>
+    </div>
+    <div class="slide-body">
+      <h2>Программа реагирует на события</h2>
+      <ol>
+        <li>Создаётся форма и компоненты (из <code class="inline">.dfm</code>)</li>
+        <li>Запускается <strong>цикл сообщений</strong> — <code class="inline">Application.Run</code></li>
+        <li>Пользователь щёлкает кнопку → Windows шлёт сообщение</li>
+        <li>Delphi вызывает <strong>обработчик события</strong>, который вы написали</li>
+      </ol>
+      <h3>Обработчик события</h3>
+<pre><span class="kw">procedure</span> TForm1.Button1Click(Sender: TObject);
+<span class="kw">begin</span>
+  Label1.Caption := <span class="str">'Привет, '</span> + Edit1.Text;
+<span class="kw">end</span>;</pre>
+      <p class="muted"><code class="inline">Sender: TObject</code> — ссылка на компонент-источник события. Создать обработчик: выделить компонент → вкладка <strong>Events</strong> → двойной щелчок по событию.</p>
+    </div>
+  </section>
+
+  <!-- 8. Ввод-вывод -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Ввод-вывод в Delphi</span>
+      <span class="tb-tag">Код</span>
+    </div>
+    <div class="slide-body">
+      <h2>Ввод и вывод — через компоненты</h2>
+      <div class="cols">
+        <div class="panel">
+          <div class="panel-title">Ввод</div>
+          <p><code class="inline">Edit1.Text</code> — строка</p>
+          <p>→ <code class="inline">StrToInt</code>, <code class="inline">StrToFloat</code></p>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Вывод</div>
+          <p><code class="inline">Label1.Caption</code>, <code class="inline">Memo1.Lines.Add(...)</code></p>
+          <p><code class="inline">ShowMessage('Текст')</code></p>
+        </div>
+      </div>
+      <h3>Преобразования строк и чисел</h3>
+      <table>
+        <tr><th>Функция</th><th>Назначение</th></tr>
+        <tr><td><code class="inline">StrToInt</code>, <code class="inline">StrToFloat</code></td><td>Строка → число</td></tr>
+        <tr><td><code class="inline">IntToStr</code>, <code class="inline">FloatToStr</code></td><td>Число → строка</td></tr>
+        <tr><td><code class="inline">FloatToStrF(x, ffFixed, 8, 2)</code></td><td>Формат: 8 знаков, 2 после запятой</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 9. Обработка ошибок -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Обработка ошибок ввода</span>
+      <span class="tb-tag">Код</span>
+    </div>
+    <div class="slide-body">
+      <h2>Исключения: try … except</h2>
+      <p>Пользователь может ввести не число — <code class="inline">StrToFloat</code> выбросит исключение.</p>
+<pre><span class="kw">procedure</span> TForm1.ButtonSumClick(Sender: TObject);
+<span class="kw">var</span>
+  a, b: real;
+<span class="kw">begin</span>
+  <span class="kw">try</span>
+    a := StrToFloat(Edit1.Text);
+    b := StrToFloat(Edit2.Text);
+    Label3.Caption := <span class="str">'Сумма = '</span> + FloatToStr(a + b);
+  <span class="kw">except</span>
+    ShowMessage(<span class="str">'Введите число!'</span>);
+    Exit;
+  <span class="kw">end</span>;
+<span class="kw">end</span>;</pre>
+      <p class="muted">Без <code class="inline">try/except</code> неверный ввод приведёт к аварийному завершению приложения.</p>
+    </div>
+  </section>
+
+  <!-- 10. ООП основы -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Объектно-ориентированные основы Object Pascal</span>
+      <span class="tb-tag">Код</span>
+    </div>
+    <div class="slide-body">
+      <h2>Классы, свойства, конструкторы</h2>
+<pre><span class="kw">type</span>
+  TPoint2D = <span class="kw">class</span>
+  <span class="kw">private</span>
+    FX, FY: real;
+  <span class="kw">public</span>
+    <span class="kw">constructor</span> Create(AX, AY: real);
+    <span class="kw">function</span> Distance(Other: TPoint2D): real;
+    <span class="kw">property</span> X: real <span class="kw">read</span> FX <span class="kw">write</span> FX;
+    <span class="kw">property</span> Y: real <span class="kw">read</span> FY <span class="kw">write</span> FY;
+  <span class="kw">end</span>;
+
+<span class="kw">constructor</span> TPoint2D.Create(AX, AY: real);
+<span class="kw">begin</span> FX := AX; FY := AY; <span class="kw">end</span>;
+
+<span class="kw">function</span> TPoint2D.Distance(Other: TPoint2D): real;
+<span class="kw">begin</span>
+  Result := Sqrt(Sqr(FX - Other.X) + Sqr(FY - Other.Y));
+<span class="kw">end</span>;</pre>
+      <ul>
+        <li><strong>Инкапсуляция:</strong> <code class="inline">private</code>, <code class="inline">public</code>, <code class="inline">protected</code>, <code class="inline">published</code></li>
+        <li><strong>Свойства:</strong> управляемый доступ через <code class="inline">read/write</code></li>
+        <li><strong>Наследование:</strong> <code class="inline">class(TButton)</code></li>
+        <li><strong>Полиморфизм:</strong> <code class="inline">virtual</code>/<code class="inline">override</code></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 11. Delphi vs Turbo Pascal -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Delphi и Turbo Pascal: сравнение</span>
+      <span class="tb-tag">Теория</span>
+    </div>
+    <div class="slide-body">
+      <h2>Что изменилось, а что осталось</h2>
+      <table>
+        <tr><th>Аспект</th><th>Turbo Pascal</th><th>Delphi</th></tr>
+        <tr><td>Тип программ</td><td>Консольные (DOS)</td><td>Windows GUI</td></tr>
+        <tr><td>Ввод-вывод</td><td><code class="inline">readln/writeln</code></td><td>Компоненты Edit/Label/Memo</td></tr>
+        <tr><td>Структура</td><td><code class="inline">begin … end</code></td><td>Обработчики + цикл сообщений</td></tr>
+        <tr><td>Модель</td><td>Процедурная</td><td>Объектно-ориентированная</td></tr>
+        <tr><td>Файлы</td><td>Один <code class="inline">.pas</code></td><td>Проект: <code class="inline">.dpr/.pas/.dfm</code></td></tr>
+        <tr><td>Визуальное проектирование</td><td>Нет</td><td>Есть (RAD)</td></tr>
+      </table>
+      <div class="panel" style="margin-top:14px">
+        <div class="panel-title">Общее</div>
+        <p>Синтаксис <code class="inline">begin/end</code>, типы <code class="inline">integer/real</code>, операторы <code class="inline">if/case/for/while/repeat</code>, процедуры и функции — <strong>всё работает так же</strong>. Меняется только способ ввода-вывода и структура программы.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Пример-калькулятор -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Пошаговый пример: калькулятор</span>
+      <span class="tb-tag">Практика</span>
+    </div>
+    <div class="slide-body">
+      <h2>Первое приложение</h2>
+      <ol>
+        <li><strong>Файл → Новый → Приложение (VCL Forms Application)</strong></li>
+        <li>Перетащить: 2 × <code class="inline">TEdit</code>, 1 × <code class="inline">TLabel</code>, 4 × <code class="inline">TButton</code></li>
+        <li>Настроить <code class="inline">Caption</code> кнопок: «+», «−», «×», «÷»</li>
+        <li>Двойной щелчок по кнопке «+» → написать обработчик:</li>
+      </ol>
+<pre><span class="kw">procedure</span> TForm1.ButtonPlusClick(Sender: TObject);
+<span class="kw">var</span> a, b: real;
+<span class="kw">begin</span>
+  <span class="kw">try</span>
+    a := StrToFloat(Edit1.Text);
+    b := StrToFloat(Edit2.Text);
+    Label1.Caption := FloatToStrF(a + b, ffFixed, 8, 3);
+  <span class="kw">except</span>
+    ShowMessage(<span class="str">'Введите корректные числа!'</span>);
+  <span class="kw">end</span>;
+<span class="kw">end</span>;</pre>
+      <p class="muted">Для «÷» добавить проверку <code class="inline">b &lt;&gt; 0</code>. Запуск — <code class="inline">F9</code>, остановка — <code class="inline">Ctrl+F2</code>.</p>
+    </div>
+  </section>
+
+  <!-- 13. Блиц-опрос -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Блиц-опрос</span>
+      <span class="tb-tag">Интерактив</span>
+    </div>
+    <div class="slide-body">
+      <h2>Проверьте себя</h2>
+      <details><summary>В1. В каком файле хранится описание формы и компонентов?</summary>В <code class="inline">.dfm</code>-файле (генерируется автоматически).</details>
+      <details><summary>В2. Чем отличается TLabel от TEdit?</summary><code class="inline">TLabel</code> — только для показа текста; <code class="inline">TEdit</code> — поле ввода, редактируется пользователем.</details>
+      <details><summary>В3. Зачем нужен параметр Sender в обработчике?</summary>Это ссылка на компонент-источник события; позволяет одним обработчиком обслуживать несколько компонентов.</details>
+      <details><summary>В4. Что делает Application.Run?</summary>Запускает цикл сообщений — программа начинает реагировать на события.</details>
+      <details><summary>В5. Как преобразовать Edit1.Text в число и обратно?</summary><code class="inline">StrToFloat(Edit1.Text)</code> → число; <code class="inline">FloatToStr(x)</code> / <code class="inline">IntToStr(x)</code> → строка.</details>
+      <details><summary>В6. Где располагаются тела процедур?</summary>В секции <code class="inline">implementation</code>, после директивы <code class="inline">{$R *.dfm}</code>.</details>
+      <details><summary>В7. Что будет, если переименовать обработчик в коде, но не в Инспекторе?</summary>Связь с <code class="inline">.dfm</code> нарушится — событие не вызовется (ошибка при загрузке формы).</details>
+      <details><summary>В8. Зачем нужен try … except при вводе?</summary>Пользователь может ввести не число — исключение перехватывается и показывается понятное сообщение вместо аварийного завершения.</details>
+    </div>
+  </section>
+
+  <!-- 14. Найди ошибку -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Найди ошибку</span>
+      <span class="tb-tag">Интерактив</span>
+    </div>
+    <div class="slide-body">
+      <h2>Исправьте код</h2>
+      <h3>Код 1</h3>
+<pre><span class="kw">procedure</span> TForm1.Button1Click(Sender: TObject);
+<span class="kw">begin</span>
+  Edit1.Text := StrToFloat(Edit2.Text) + 5;
+<span class="kw">end</span>;</pre>
+      <details><summary>Показать разбор</summary><code class="inline">Edit1.Text</code> — строка, справа число. Нужно: <code class="inline">Edit1.Text := FloatToStr(StrToFloat(Edit2.Text) + 5);</code></details>
+
+      <h3>Код 2</h3>
+<pre><span class="kw">procedure</span> TForm1.Button1Click(Sender: TObject);
+<span class="kw">begin</span>
+  a := StrToFloat(Edit1.Text);
+  ShowMessage(a);
+<span class="kw">end</span>;</pre>
+      <details><summary>Показать разбор</summary>1) <code class="inline">a</code> не объявлена — нет <code class="inline">var a: real;</code>. 2) <code class="inline">ShowMessage</code> ждёт строку — нужно <code class="inline">ShowMessage(FloatToStr(a));</code></details>
+
+      <h3>Код 3</h3>
+<pre><span class="kw">procedure</span> TForm1.Button1Click(Sender: TObject)
+<span class="kw">var</span> x: integer;
+<span class="kw">begin</span>
+  x := 10;
+<span class="kw">end</span>;</pre>
+      <details><summary>Показать разбор</summary>Перед <code class="inline">var</code> нужна <code class="inline">;</code> после закрывающей скобки заголовка: <code class="inline">... TObject);</code></details>
+    </div>
+  </section>
+
+  <!-- 15. Задания -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Задания для самостоятельной работы</span>
+      <span class="tb-tag">Практика</span>
+    </div>
+    <div class="slide-body">
+      <h2>Три уровня сложности</h2>
+      <div class="cols three">
+        <div class="panel">
+          <div class="panel-title">Уровень A</div>
+          <ul>
+            <li>Приветствие: имя → «Привет, …!»</li>
+            <li>Калькулятор «+» и «−»</li>
+            <li>Цельсий → Фаренгейт</li>
+            <li>Счётчик нажатий кнопки</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Уровень B</div>
+          <ul>
+            <li>Max из трёх чисел</li>
+            <li>Квадратное уравнение</li>
+            <li>Операции через ComboBox</li>
+            <li>Чётность числа</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Уровень C</div>
+          <ul>
+            <li>Таблица умножения в Memo</li>
+            <li>Сумма цифр числа</li>
+            <li>Список чисел: добавить/сумма</li>
+            <li>Секундомер на TTimer</li>
+          </ul>
+        </div>
+      </div>
+      <h3>Мини-проект (парами, 25–30 мин)</h3>
+      <p><strong>«Конвертер валют»</strong>: ComboBox валюты, Edit суммы, кнопка «Перевести», результат в Label. Курсы — константами, ввод — через <code class="inline">try/except</code>, формат — <code class="inline">FloatToStrF(..., ffFixed, 8, 2)</code>.</p>
+    </div>
+  </section>
+
+  <!-- 16. Итоги -->
+  <section class="slide">
+    <div class="slide-titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <span class="tb-title">Итоги и домашнее задание</span>
+      <span class="tb-tag">Итоги</span>
+    </div>
+    <div class="slide-body">
+      <h2>Что мы узнали</h2>
+      <ul>
+        <li>Delphi — RAD-среда на <strong>Object Pascal</strong> для Windows-приложений</li>
+        <li>Проект = <code class="inline">.dpr</code> + <code class="inline">.pas</code> + <code class="inline">.dfm</code></li>
+        <li>Модуль: <code class="inline">interface</code> (объявления) и <code class="inline">implementation</code> (код)</li>
+        <li>Компоненты: свойства, события, методы</li>
+        <li>Программа управляется <strong>событиями</strong>, а не линейным кодом</li>
+        <li>Ввод-вывод — через компоненты + <code class="inline">StrToFloat</code>/<code class="inline">FloatToStr</code></li>
+        <li>Ошибки ввода ловим через <code class="inline">try … except</code></li>
+        <li>Операторы <code class="inline">if/case/for/while/repeat</code> — те же, что в Turbo Pascal</li>
+      </ul>
+      <h3>Домашнее задание</h3>
+      <ul>
+        <li>Конспект: структура <code class="inline">.dpr</code> и <code class="inline">.pas</code>, <code class="inline">interface</code>/<code class="inline">implementation</code></li>
+        <li>Реализовать 2 задачи уровня A и 2 уровня B</li>
+        <li>Таблица «Компонент → свойства → события» (не менее 8 компонентов)</li>
+      </ul>
+      <p style="margin-top:16px;text-align:center;color:var(--accent);font-weight:700;font-size:20px">Спасибо за внимание!</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- Нижняя панель навигации -->
+<div class="navbar">
+  <button class="nav-btn" id="prevBtn" title="Назад (←)">◀ Назад</button>
+  <div class="progress"><i id="progressBar"></i></div>
+  <span class="counter" id="counter">1 / 16</span>
+  <button class="nav-btn" id="nextBtn" title="Вперёд (→ / пробел)">Вперёд ▶</button>
+  <span class="hint">← → / пробел / свайп</span>
+</div>
+
+<script>
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let idx = 0;
+
+  const counter = document.getElementById('counter');
+  const menuCounter = document.getElementById('menuCounter');
+  const progressBar = document.getElementById('progressBar');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > total-1) n = total-1;
+    slides[idx].classList.remove('active');
+    idx = n;
+    slides[idx].classList.add('active');
+    const label = (idx+1) + ' / ' + total;
+    counter.textContent = label;
+    menuCounter.textContent = label;
+    progressBar.style.width = ((idx+1)/total*100) + '%';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total-1;
+    // прокрутить тело слайда вверх
+    const body = slides[idx].querySelector('.slide-body');
+    if(body) body.scrollTop = 0;
+  }
+
+  prevBtn.addEventListener('click', ()=> show(idx-1));
+  nextBtn.addEventListener('click', ()=> show(idx+1));
+
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown'){
+      e.preventDefault(); show(idx+1);
+    } else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){
+      e.preventDefault(); show(idx-1);
+    } else if(e.key === 'Home'){ show(0); }
+    else if(e.key === 'End'){ show(total-1); }
+  });
+
+  // свайпы
+  let touchX = null;
+  document.addEventListener('touchstart', e=>{ touchX = e.touches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', e=>{
+    if(touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if(Math.abs(dx) > 50){ dx < 0 ? show(idx+1) : show(idx-1); }
+    touchX = null;
+  }, {passive:true});
+
+  // клик по колоде (фон) — вперёд
+  document.getElementById('deck').addEventListener('click', (e)=>{
+    if(e.target.id === 'deck') show(idx+1);
+  });
+
+  show(0);
+})();
+</script>
+</body>
+</html>
