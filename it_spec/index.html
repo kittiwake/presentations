@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT-профессионал — курс лекций</title>
+<style>
+  :root{
+    --bg:#15161a; --bg2:#1d1f25; --bg3:#24272f; --line:#333742;
+    --fg:#e6e7ea; --muted:#9aa0ab;
+    --accent:#8a74fd; --accent2:#f5c166; --gray:#5b606c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(138,116,253,.18), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(245,193,102,.12), transparent 60%),
+      var(--bg);
+    color:var(--fg);
+    padding:48px 20px 60px;
+  }
+  .wrap{max-width:1100px;margin:0 auto}
+
+  header{text-align:center;margin-bottom:44px}
+  .tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:600;
+       background:rgba(138,116,253,.16);color:#c7bcff;border:1px solid rgba(138,116,253,.45);margin-bottom:16px}
+  h1{font-size:2.4rem;line-height:1.12;font-weight:800;color:#fff;margin-bottom:12px}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);font-size:1.1rem;line-height:1.6;max-width:640px;margin:0 auto}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:22px;
+  }
+  .card{
+    display:block;text-decoration:none;color:inherit;
+    background:linear-gradient(180deg,var(--bg2),var(--bg));
+    border:1px solid var(--line);border-radius:18px;
+    padding:26px 24px 22px;position:relative;overflow:hidden;
+    transition:.22s;
+  }
+  .card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    opacity:.85;
+  }
+  .card:hover{
+    transform:translateY(-4px);
+    border-color:rgba(138,116,253,.55);
+    box-shadow:0 18px 40px rgba(0,0,0,.45);
+  }
+  .card .num{
+    font-size:.78rem;font-weight:700;letter-spacing:.6px;
+    color:var(--accent2);text-transform:uppercase;margin-bottom:10px;
+  }
+  .card h2{
+    font-size:1.22rem;line-height:1.3;color:#fff;margin-bottom:10px;font-weight:700;
+  }
+  .card p{
+    font-size:.95rem;line-height:1.55;color:var(--muted);margin-bottom:18px;
+  }
+  .card .arrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:.92rem;font-weight:600;color:var(--accent);
+  }
+  .card:hover .arrow{color:var(--accent2)}
+  .card .arrow::after{content:"→";transition:.2s}
+  .card:hover .arrow::after{transform:translateX(4px)}
+
+  footer{
+    margin-top:52px;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.7;
+  }
+  footer .sep{color:var(--line);margin:0 8px}
+
+  @media(max-width:600px){
+    body{padding:32px 16px 48px}
+    h1{font-size:1.7rem}
+    .lead{font-size:1rem}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="tag">Основы ИТ · курс лекций</span>
+    <h1><span class="grad">IT-профессионал</span></h1>
+    <p class="lead">Четыре лекции о том, кто работает в IT, какие нужны навыки, как устроены команды и как строить карьеру. Кликните по карточке, чтобы открыть презентацию. Листайте стрелками ← →.</p>
+  </header>
+
+  <div class="grid">
+
+    <a class="card" href="1.html">
+      <div class="num">Лекция 1</div>
+      <h2>Кто такой IT-профессионал</h2>
+      <p>Роли, команда, индустрия. Почему «айтишник» — это не только программист.</p>
+      <div class="arrow">Открыть</div>
+    </a>
+
+    <a class="card" href="2.html">
+      <div class="num">Лекция 2</div>
+      <h2>Навыки и компетенции</h2>
+      <p>Hard и soft skills, T-shaped специалист, как учиться: 30% теории — 70% практики.</p>
+      <div class="arrow">Открыть</div>
+    </a>
+
+    <a class="card" href="3.html">
+      <div class="num">Лекция 3</div>
+      <h2>Команда и процесс разработки</h2>
+      <p>Waterfall, Agile, Scrum, Kanban. Этапы разработки и инструменты: Git, Jira, CI/CD, код-ревью.</p>
+      <div class="arrow">Открыть</div>
+    </a>
+
+    <a class="card" href="4.html">
+      <div class="num">Лекция 4</div>
+      <h2>Карьера, этика, выгорание</h2>
+      <p>Грейды и рост, этические дилеммы, профилактика выгорания и будущее профессии.</p>
+      <div class="arrow">Открыть</div>
+    </a>
+
+  </div>
+
+  <footer>
+    Курс «IT-профессионал» <span class="sep">·</span> 4 лекции <span class="sep">·</span> HTML-презентации
+    <br>
+    Листайте стрелками ← →, пробелом или свайпом. <b>F</b> — полный экран.
+  </footer>
+
+</div>
+</body>
+</html>

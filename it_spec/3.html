@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT-профессионал — Лекция 3</title>
+<style>
+  :root{
+    --bg:#15161a; --bg2:#1d1f25; --bg3:#24272f; --line:#333742;
+    --fg:#e6e7ea; --muted:#9aa0ab;
+    --accent:#8a74fd; --accent2:#f5c166; --gray:#5b606c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(138,116,253,.18), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(245,193,102,.12), transparent 60%),
+      var(--bg);
+    color:var(--fg); overflow:hidden;
+  }
+  .deck{height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}
+  .slide{
+    display:none; width:min(1080px,100%); max-height:92vh; overflow:auto;
+    background:linear-gradient(180deg,var(--bg2),var(--bg));
+    border:1px solid var(--line); border-radius:20px;
+    padding:42px 50px; box-shadow:0 24px 70px rgba(0,0,0,.55);
+    animation:fade .35s ease;
+  }
+  .slide.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  h1{font-size:2.5rem;line-height:1.12;margin-bottom:16px;color:#fff;font-weight:800}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font-size:1.65rem;margin-bottom:20px;color:var(--accent);font-weight:700}
+  h2::after{content:"";display:block;width:56px;height:3px;margin-top:8px;
+            background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px}
+  h3{font-size:1.12rem;margin:16px 0 8px;color:var(--accent2);font-weight:600}
+  p,li{font-size:1.06rem;line-height:1.62;color:var(--fg)}
+  ul,ol{margin:10px 0 10px 24px}
+  li{margin:7px 0}
+  .muted{color:var(--muted)}
+  .lead{font-size:1.18rem;color:var(--muted);margin-top:12px}
+  .tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:600;
+       background:rgba(138,116,253,.16);color:#c7bcff;border:1px solid rgba(138,116,253,.45);margin-bottom:16px}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;transition:.2s}
+  .card:hover{border-color:rgba(138,116,253,.5);transform:translateY(-2px)}
+  .card h3{margin-top:0}
+  .card.p{border-left:4px solid var(--accent)}
+  .card.g{border-left:4px solid var(--accent2)}
+  .card.n{border-left:4px solid var(--gray)}
+  .card .big{font-size:1.9rem;font-weight:800;line-height:1;margin-bottom:6px}
+  .card.p .big{color:var(--accent)} .card.g .big{color:var(--accent2)} .card.n .big{color:var(--gray)}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.98rem}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  th{background:#111318;color:var(--accent2);font-weight:600}
+  tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+
+  .formula{background:#111318;border-left:4px solid var(--accent);padding:14px 18px;border-radius:10px;
+           font-family:ui-monospace,Consolas,monospace;margin:14px 0;color:#c7bcff;font-size:1.02rem;
+           text-align:left;white-space:pre-wrap;word-break:break-word}
+  .callout{background:rgba(138,116,253,.1);border:1px solid rgba(138,116,253,.35);border-radius:12px;padding:14px 18px;margin:14px 0}
+  .callout.warn{background:rgba(245,193,102,.1);border-color:rgba(245,193,102,.4)}
+  .callout.danger{background:rgba(220,80,80,.1);border-color:rgba(220,80,80,.35)}
+  .callout.ok{background:rgba(120,200,140,.1);border-color:rgba(120,200,140,.35)}
+
+  .badge{display:inline-block;min-width:26px;text-align:center;padding:2px 8px;border-radius:6px;
+         font-weight:700;font-size:.85rem;margin-right:6px}
+  .b-p{background:rgba(138,116,253,.22);color:#c7bcff}
+  .b-g{background:rgba(245,193,102,.22);color:#f5d99b}
+  .b-n{background:rgba(91,96,108,.3);color:#c3c7d0}
+
+  .case{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0}
+  .case b{color:var(--accent)}
+
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+  .flow span{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:.95rem}
+  .flow .arrow{color:var(--accent2);border:none;background:none;padding:0 4px;font-size:1.1rem}
+
+  .reveal-btn{
+    display:inline-block; margin-top:16px; padding:10px 22px;
+    background:linear-gradient(90deg,var(--accent),#a38fff); color:#101018;
+    border:none; border-radius:10px; font-size:1rem; font-weight:700; cursor:pointer; transition:.2s;
+  }
+  .reveal-btn:hover{filter:brightness(1.08); transform:translateY(-1px)}
+  .answers{margin-top:16px}
+
+  .nav{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    display:flex;gap:10px;align-items:center;background:rgba(21,22,26,.85);
+    border:1px solid var(--line);border-radius:999px;padding:8px 14px;backdrop-filter:blur(10px);
+  }
+  .nav button{background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:999px;
+              padding:8px 18px;font-size:1rem;cursor:pointer;transition:.2s}
+  .nav button:hover{background:var(--accent);color:#101018;border-color:var(--accent)}
+  .nav .counter{color:var(--muted);font-size:.9rem;min-width:74px;text-align:center}
+  .hint{position:fixed;top:14px;right:18px;font-size:.78rem;color:var(--muted);
+        background:rgba(21,22,26,.7);padding:6px 12px;border-radius:8px;border:1px solid var(--line)}
+  .progress{position:fixed;top:0;left:0;height:3px;
+            background:linear-gradient(90deg,var(--accent),var(--accent2));
+            width:0;transition:width .3s;z-index:10}
+
+  @media(max-width:760px){
+    .grid,.grid3,.grid4{grid-template-columns:1fr}
+    .slide{padding:26px 20px}
+    h1{font-size:1.7rem} h2{font-size:1.3rem}
+    p,li{font-size:.98rem}
+    table{font-size:.85rem}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="hint">← → · пробел · F — полный экран</div>
+
+<div class="deck" id="deck">
+
+  <!-- 1. ТИТУЛ -->
+  <section class="slide active">
+    <span class="tag">IT-профессионал · Лекция 3</span>
+    <h1><span class="grad">Работа в команде</span><br>и процесс разработки</h1>
+    <p class="lead">Методологии, этапы, инструменты — как команда не тонет в хаосе</p>
+    <div class="grid" style="margin-top:30px">
+      <div>
+        <h3>На этой лекции</h3>
+        <ul>
+          <li>Методологии: Waterfall, Agile, Scrum, Kanban, гибрид</li>
+          <li>Этапы разработки</li>
+          <li>Инструменты: Git, Jira, CI/CD, код-ревью</li>
+          <li>Интерактив: Waterfall/Agile, симуляция спринта</li>
+          <li>Два домашних задания</li>
+        </ul>
+      </div>
+      <div class="callout">
+        <p class="muted">«Проекты срывают сроки не из-за плохих программистов,<br>а из-за невыстроенного процесса».</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Методологии: обзор -->
+  <section class="slide">
+    <h2>Методологии: обзор</h2>
+    <p><b>Методология</b> — как команда организует работу: планирует, делает, проверяет.</p>
+    <div class="grid">
+      <div class="card p">
+        <h3>Waterfall</h3>
+        <p>Последовательный процесс: требования → дизайн → разработка → тестирование → релиз.</p>
+        <p class="muted"><b>+</b> понятно, документировано. <b>−</b> изменения дороги, обратная связь поздно.</p>
+      </div>
+      <div class="card g">
+        <h3>Agile</h3>
+        <p>Итеративный подход: короткие циклы, обратная связь, адаптация.</p>
+        <p class="muted"><b>+</b> гибкость. <b>−</b> нужна дисциплина.</p>
+      </div>
+    </div>
+    <div class="callout warn">
+      <b>Нет «лучшей» методологии</b> — есть подходящая под проект.
+    </div>
+  </section>
+
+  <!-- 3. Waterfall -->
+  <section class="slide">
+    <h2>Waterfall (водопад)</h2>
+    <div class="flow">
+      <span>Требования</span><span class="arrow">→</span>
+      <span>Дизайн</span><span class="arrow">→</span>
+      <span>Разработка</span><span class="arrow">→</span>
+      <span>Тестирование</span><span class="arrow">→</span>
+      <span>Релиз</span>
+    </div>
+    <div class="grid">
+      <div class="card p">
+        <h3>Плюсы</h3>
+        <ul>
+          <li>Понятно и документировано</li>
+          <li>Предсказуемо</li>
+          <li>Легко контролировать этапы</li>
+        </ul>
+      </div>
+      <div class="card g">
+        <h3>Минусы</h3>
+        <ul>
+          <li>Изменения дороги</li>
+          <li>Обратная связь поздно</li>
+          <li>Риск сделать «не то»</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">
+      <b>Когда подходит:</b> требования ясны и не меняются (сайт-визитка, госзаказ).
+    </div>
+  </section>
+
+  <!-- 4. Agile и Scrum -->
+  <section class="slide">
+    <h2>Agile и Scrum</h2>
+    <p><b>Agile</b> — итеративный подход: короткие циклы, обратная связь, адаптация.</p>
+    <h3>Ценности Agile</h3>
+    <ul>
+      <li>Люди и взаимодействие важнее процессов и инструментов</li>
+      <li>Работающий продукт важнее документации</li>
+      <li>Сотрудничество с заказчиком важнее контракта</li>
+      <li>Готовность к изменениям важнее плана</li>
+    </ul>
+    <h3>Scrum — фреймворк Agile</h3>
+    <table>
+      <tr><th>Роли</th><th>Церемонии</th><th>Артефакты</th></tr>
+      <tr>
+        <td>Product owner<br>Scrum master<br>Команда</td>
+        <td>Планирование спринта<br>Daily<br>Review<br>Ретро</td>
+        <td>Backlog<br>Sprint backlog<br>Increment</td>
+      </tr>
+    </table>
+    <div class="callout warn">
+      <b>Спринт</b> — цикл 1–4 недели. В конце — работающий кусок продукта.
+    </div>
+  </section>
+
+  <!-- 5. Kanban и гибрид -->
+  <section class="slide">
+    <h2>Kanban и гибрид</h2>
+    <div class="grid">
+      <div class="card p">
+        <h3>Kanban</h3>
+        <p>Поток задач: доска с колонками To Do → In Progress → Done.</p>
+        <p class="muted"><b>Главное правило:</b> ограничение WIP — не брать слишком много задач одновременно.</p>
+        <p class="muted"><b>+</b> гибкость, наглядность. <b>−</b> нужна дисциплина.</p>
+      </div>
+      <div class="card g">
+        <h3>Гибрид</h3>
+        <p>Waterfall + Agile: жёсткие требования, но итеративная разработка.</p>
+        <p class="muted">Реальность редко бывает «чистой».</p>
+      </div>
+    </div>
+    <div class="callout">
+      <b>Ключевая мысль:</b> методология — инструмент, а не религия. Выбирайте под проект.
+    </div>
+  </section>
+
+  <!-- 6. Этапы разработки -->
+  <section class="slide">
+    <h2>Этапы разработки</h2>
+    <div class="flow">
+      <span>Требования</span><span class="arrow">→</span>
+      <span>Дизайн</span><span class="arrow">→</span>
+      <span>Разработка</span><span class="arrow">→</span>
+      <span>Тестирование</span><span class="arrow">→</span>
+      <span>Релиз</span><span class="arrow">→</span>
+      <span>Поддержка</span>
+    </div>
+    <table>
+      <tr><th>Этап</th><th>Что делают</th></tr>
+      <tr><td><b>Требования</b></td><td>Что нужно, зачем, для кого</td></tr>
+      <tr><td><b>Дизайн</b></td><td>Архитектура, UI/UX, схема БД</td></tr>
+      <tr><td><b>Разработка</b></td><td>Код, тесты</td></tr>
+      <tr><td><b>Тестирование</b></td><td>Проверка: работает ли, нет ли багов</td></tr>
+      <tr><td><b>Релиз</b></td><td>Выпуск в продакшен</td></tr>
+      <tr><td><b>Поддержка</b></td><td>Исправления, обновления, мониторинг</td></tr>
+    </table>
+    <div class="callout warn">
+      Этапы <b>не всегда линейны</b>: в Agile они повторяются в каждом спринте. Но набор одинаковый.
+    </div>
+  </section>
+
+  <!-- 7. Инструменты -->
+  <section class="slide">
+    <h2>Инструменты</h2>
+    <table>
+      <tr><th>Инструмент</th><th>Зачем</th><th>Пример</th></tr>
+      <tr><td><b>Git</b></td><td>Версионирование кода</td><td>GitHub, GitLab</td></tr>
+      <tr><td><b>Jira</b></td><td>Задачи, трекинг</td><td>Jira, Trello, YouTrack</td></tr>
+      <tr><td><b>CI/CD</b></td><td>Автоматизация сборки и деплоя</td><td>GitHub Actions, Jenkins</td></tr>
+      <tr><td><b>Код-ревью</b></td><td>Проверка кода коллегами</td><td>Pull request</td></tr>
+      <tr><td><b>Документация</b></td><td>Знания для команды</td><td>Confluence, Wiki</td></tr>
+      <tr><td><b>Коммуникация</b></td><td>Общение</td><td>Slack, Teams</td></tr>
+    </table>
+    <div class="callout">
+      <b>Git</b> — история изменений и ветки. <b>CI/CD</b> — автоматизация: код собирается, тестируется, деплоится при каждом изменении.
+    </div>
+  </section>
+
+  <!-- 8. Код-ревью и CI/CD -->
+  <section class="slide">
+    <h2>Код-ревью и CI/CD</h2>
+    <div class="grid">
+      <div class="card p">
+        <h3>Код-ревью</h3>
+        <p>Проверка кода <b>коллегами</b> перед слиянием.</p>
+        <ul>
+          <li><b>Зачем:</b> качество, знания, командность</li>
+          <li><b>Как:</b> не «придраться», а улучшить</li>
+        </ul>
+        <p class="muted">Автор учится у ревьюера, ревьюер понимает код. Команда становится сильнее.</p>
+      </div>
+      <div class="card g">
+        <h3>CI/CD</h3>
+        <p>Автоматизация сборки и деплоя.</p>
+        <ul>
+          <li>При каждом изменении код собирается</li>
+          <li>Тестируется</li>
+          <li>Деплоится</li>
+        </ul>
+        <p class="muted">Меньше ручной работы, меньше ошибок.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Интерактив 1 -->
+  <section class="slide">
+    <h2>Интерактив 1: «Waterfall или Agile?»</h2>
+    <div class="case"><b>1.</b> Сайт-визитка с чёткими требованиями</div>
+    <div class="case"><b>2.</b> Мобильное приложение с частыми изменениями</div>
+    <div class="case"><b>3.</b> Внедрение ERP в большой компании</div>
+    <div class="case"><b>4.</b> Стартап с гипотезой</div>
+    <button class="reveal-btn" onclick="toggle('ans1', this)">Показать ответы</button>
+    <div class="answers" id="ans1" hidden>
+      <div class="callout ok">
+        <b>1.</b> Waterfall — требования ясны, изменений мало.<br>
+        <b>2.</b> Agile — нужна гибкость.<br>
+        <b>3.</b> Гибрид — жёсткие требования + итерации.<br>
+        <b>4.</b> Agile/Scrum — быстрая проверка гипотезы.
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Интерактив 2 -->
+  <section class="slide">
+    <h2>Интерактив 2: «Симуляция спринта»</h2>
+    <p>Задача: <b>«добавить корзину в интернет-магазин»</b>.</p>
+    <p class="muted">Разбейте на подзадачи (5–7), оцените (в часах/днях), распределите по ролям, определите критерии готовности.</p>
+    <button class="reveal-btn" onclick="toggle('ans2', this)">Показать пример</button>
+    <div class="answers" id="ans2" hidden>
+      <div class="callout ok">
+        <b>Бэкенд</b> — API корзины.<br>
+        <b>Фронтенд</b> — страница корзины.<br>
+        <b>БД</b> — таблица.<br>
+        <b>Тесты</b> — API + UI.<br>
+        <b>Дизайн</b> — макет.<br>
+        <b>Критерии готовности:</b> работает, протестировано, задокументировано.
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Итоги -->
+  <section class="slide">
+    <h2>Итоги лекции</h2>
+    <ul>
+      <li><b>Методологии:</b> Waterfall, Agile, Scrum, Kanban, гибрид. Нет лучшей — есть подходящая.</li>
+      <li><b>Этапы:</b> требования → дизайн → разработка → тестирование → релиз → поддержка. Набор одинаковый, в Agile повторяются.</li>
+      <li><b>Инструменты:</b> Git, Jira, CI/CD, код-ревью, документация. Без них команда не работает.</li>
+    </ul>
+    <div class="callout warn">
+      <b>Главная мысль:</b> процесс — это не бюрократия, а способ сделать работу предсказуемой и качественной.
+    </div>
+  </section>
+
+  <!-- 12. ДЗ -->
+  <section class="slide">
+    <h2>Домашнее задание</h2>
+    <h3>Задание 3.1. Scrum</h3>
+    <p>Опишите <b>Scrum</b>: роли, церемонии, артефакты. Приведите пример <b>одного спринта</b> — что происходит по дням.</p>
+    <table>
+      <tr><th>День</th><th>Что происходит</th></tr>
+      <tr><td>1</td><td>Планирование спринта</td></tr>
+      <tr><td>2–9</td><td>Daily + работа</td></tr>
+      <tr><td>10</td><td>Review + ретро</td></tr>
+    </table>
+
+    <h3>Задание 3.2. Инструменты</h3>
+    <p>Составьте таблицу: <b>Git, Jira, CI/CD, код-ревью</b> → зачем → как используется. Приведите <b>два примера</b> из реальной практики (можно из учебных проектов).</p>
+
+    <div class="callout ok">
+      <b>Критерии:</b> понимание Scrum · конкретность примеров.
+    </div>
+  </section>
+
+  <!-- 13. Финал -->
+  <section class="slide">
+    <h2>Спасибо за внимание</h2>
+    <p class="lead">Вопросы?</p>
+    <div class="callout" style="margin-top:24px">
+      <b>Следующая лекция:</b> карьера, этика, выгорание и будущее профессии.
+    </div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="Назад">←</button>
+  <span class="counter" id="counter">1 / 13</span>
+  <button id="next" aria-label="Вперёд">→</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s,k) => s.classList.toggle('active', k === i));
+    counter.textContent = (i+1) + ' / ' + slides.length;
+    progress.style.width = ((i+1)/slides.length*100) + '%';
+    slides[i].scrollTop = 0;
+  }
+  document.getElementById('next').onclick = () => show(i+1);
+  document.getElementById('prev').onclick = () => show(i-1);
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight',' ','PageDown'].includes(e.key)) { e.preventDefault(); show(i+1); }
+    if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); show(i-1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length-1);
+    if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+
+  let x0 = null;
+  document.addEventListener('touchstart', e => x0 = e.touches[0].clientX, {passive:true});
+  document.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1));
+    x0 = null;
+  }, {passive:true});
+
+  function toggle(id, btn){
+    const el = document.getElementById(id);
+    el.hidden = !el.hidden;
+    btn.textContent = el.hidden ? 'Показать' : 'Скрыть';
+  }
+
+  show(0);
+</script>
+</body>
+</html>

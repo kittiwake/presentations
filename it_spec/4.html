@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT-профессионал — Лекция 4</title>
+<style>
+  :root{
+    --bg:#15161a; --bg2:#1d1f25; --bg3:#24272f; --line:#333742;
+    --fg:#e6e7ea; --muted:#9aa0ab;
+    --accent:#8a74fd; --accent2:#f5c166; --gray:#5b606c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(138,116,253,.18), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(245,193,102,.12), transparent 60%),
+      var(--bg);
+    color:var(--fg); overflow:hidden;
+  }
+  .deck{height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}
+  .slide{
+    display:none; width:min(1080px,100%); max-height:92vh; overflow:auto;
+    background:linear-gradient(180deg,var(--bg2),var(--bg));
+    border:1px solid var(--line); border-radius:20px;
+    padding:42px 50px; box-shadow:0 24px 70px rgba(0,0,0,.55);
+    animation:fade .35s ease;
+  }
+  .slide.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  h1{font-size:2.5rem;line-height:1.12;margin-bottom:16px;color:#fff;font-weight:800}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font-size:1.65rem;margin-bottom:20px;color:var(--accent);font-weight:700}
+  h2::after{content:"";display:block;width:56px;height:3px;margin-top:8px;
+            background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px}
+  h3{font-size:1.12rem;margin:16px 0 8px;color:var(--accent2);font-weight:600}
+  p,li{font-size:1.06rem;line-height:1.62;color:var(--fg)}
+  ul,ol{margin:10px 0 10px 24px}
+  li{margin:7px 0}
+  .muted{color:var(--muted)}
+  .lead{font-size:1.18rem;color:var(--muted);margin-top:12px}
+  .tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:600;
+       background:rgba(138,116,253,.16);color:#c7bcff;border:1px solid rgba(138,116,253,.45);margin-bottom:16px}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;transition:.2s}
+  .card:hover{border-color:rgba(138,116,253,.5);transform:translateY(-2px)}
+  .card h3{margin-top:0}
+  .card.p{border-left:4px solid var(--accent)}
+  .card.g{border-left:4px solid var(--accent2)}
+  .card.n{border-left:4px solid var(--gray)}
+  .card.d{border-left:4px solid #dc5050}
+  .card .big{font-size:1.9rem;font-weight:800;line-height:1;margin-bottom:6px}
+  .card.p .big{color:var(--accent)} .card.g .big{color:var(--accent2)} .card.n .big{color:var(--gray)} .card.d .big{color:#dc5050}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.98rem}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  th{background:#111318;color:var(--accent2);font-weight:600}
+  tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+
+  .formula{background:#111318;border-left:4px solid var(--accent);padding:14px 18px;border-radius:10px;
+           font-family:ui-monospace,Consolas,monospace;margin:14px 0;color:#c7bcff;font-size:1.02rem;
+           text-align:left;white-space:pre-wrap;word-break:break-word}
+  .callout{background:rgba(138,116,253,.1);border:1px solid rgba(138,116,253,.35);border-radius:12px;padding:14px 18px;margin:14px 0}
+  .callout.warn{background:rgba(245,193,102,.1);border-color:rgba(245,193,102,.4)}
+  .callout.danger{background:rgba(220,80,80,.1);border-color:rgba(220,80,80,.35)}
+  .callout.ok{background:rgba(120,200,140,.1);border-color:rgba(120,200,140,.35)}
+
+  .badge{display:inline-block;min-width:26px;text-align:center;padding:2px 8px;border-radius:6px;
+         font-weight:700;font-size:.85rem;margin-right:6px}
+  .b-p{background:rgba(138,116,253,.22);color:#c7bcff}
+  .b-g{background:rgba(245,193,102,.22);color:#f5d99b}
+  .b-n{background:rgba(91,96,108,.3);color:#c3c7d0}
+
+  .case{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0}
+  .case b{color:var(--accent)}
+
+  .flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+  .flow span{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:.95rem}
+  .flow .arrow{color:var(--accent2);border:none;background:none;padding:0 4px;font-size:1.1rem}
+
+  .reveal-btn{
+    display:inline-block; margin-top:16px; padding:10px 22px;
+    background:linear-gradient(90deg,var(--accent),#a38fff); color:#101018;
+    border:none; border-radius:10px; font-size:1rem; font-weight:700; cursor:pointer; transition:.2s;
+  }
+  .reveal-btn:hover{filter:brightness(1.08); transform:translateY(-1px)}
+  .answers{margin-top:16px}
+
+  .nav{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    display:flex;gap:10px;align-items:center;background:rgba(21,22,26,.85);
+    border:1px solid var(--line);border-radius:999px;padding:8px 14px;backdrop-filter:blur(10px);
+  }
+  .nav button{background:var(--bg3);color:var(--fg);border:1px solid var(--line);border-radius:999px;
+              padding:8px 18px;font-size:1rem;cursor:pointer;transition:.2s}
+  .nav button:hover{background:var(--accent);color:#101018;border-color:var(--accent)}
+  .nav .counter{color:var(--muted);font-size:.9rem;min-width:74px;text-align:center}
+  .hint{position:fixed;top:14px;right:18px;font-size:.78rem;color:var(--muted);
+        background:rgba(21,22,26,.7);padding:6px 12px;border-radius:8px;border:1px solid var(--line)}
+  .progress{position:fixed;top:0;left:0;height:3px;
+            background:linear-gradient(90deg,var(--accent),var(--accent2));
+            width:0;transition:width .3s;z-index:10}
+
+  @media(max-width:760px){
+    .grid,.grid3,.grid4{grid-template-columns:1fr}
+    .slide{padding:26px 20px}
+    h1{font-size:1.7rem} h2{font-size:1.3rem}
+    p,li{font-size:.98rem}
+    table{font-size:.85rem}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="hint">← → · пробел · F — полный экран</div>
+
+<div class="deck" id="deck">
+
+  <!-- 1. ТИТУЛ -->
+  <section class="slide active">
+    <span class="tag">IT-профессионал · Лекция 4</span>
+    <h1><span class="grad">Карьера, этика</span><br>выгорание и будущее</h1>
+    <p class="lead">Куда расти, как не потерять себя и что нас ждёт</p>
+    <div class="grid" style="margin-top:30px">
+      <div>
+        <h3>На этой лекции</h3>
+        <ul>
+          <li>Карьера: грейды, рост, смена роли</li>
+          <li>Этика: приватность, ИИ, ответственность</li>
+          <li>Выгорание: причины, признаки, профилактика</li>
+          <li>Будущее: ИИ и новые роли</li>
+          <li>Интерактив + два домашних задания</li>
+        </ul>
+      </div>
+      <div class="callout">
+        <p class="muted">«IT-профессионал — не тот, кто всё знает,<br>а тот, кто умеет учиться, общаться<br>и делать осознанный выбор».</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Карьера: грейды -->
+  <section class="slide">
+    <h2>Карьера: грейды</h2>
+    <table>
+      <tr><th>Грейд</th><th>Что ожидают</th></tr>
+      <tr><td><b>Junior</b></td><td>Базовые навыки, работает под наставничеством</td></tr>
+      <tr><td><b>Middle</b></td><td>Самостоятельно решает задачи</td></tr>
+      <tr><td><b>Senior</b></td><td>Сложные задачи, менторство, архитектура</td></tr>
+      <tr><td><b>Lead / Architect</b></td><td>Техническое лидерство, стратегия</td></tr>
+      <tr><td><b>Manager</b></td><td>Люди, процессы, цели</td></tr>
+    </table>
+    <div class="callout warn">
+      Рост — это не только «вверх». Есть рост <b>в сторону</b> (смена роли) и <b>в глубину</b> (эксперт в узкой области).
+    </div>
+  </section>
+
+  <!-- 3. Что помогает расти -->
+  <section class="slide">
+    <h2>Что помогает расти</h2>
+    <div class="grid3">
+      <div class="card p"><h3>Pet-проекты</h3><p>Показывают, что вы умеете делать</p></div>
+      <div class="card g"><h3>Open-source</h3><p>Работа в реальных проектах, нетворкинг</p></div>
+      <div class="card p"><h3>Сертификаты</h3><p>Подтверждают знания (но не заменяют практику)</p></div>
+      <div class="card g"><h3>Менторство</h3><p>Обратная связь и поддержка</p></div>
+      <div class="card p"><h3>Нетворкинг</h3><p>Знакомства, конференции, сообщества</p></div>
+      <div class="card g"><h3>Английский</h3><p>Доступ к ресурсам и вакансиям</p></div>
+    </div>
+    <div class="callout">
+      <b>Ключевая мысль:</b> технику можно выучить, а <b>ответственность</b> — это выбор. Она часто важнее для роста.
+    </div>
+  </section>
+
+  <!-- 4. Этика: вопросы -->
+  <section class="slide">
+    <h2>Этика: вопросы</h2>
+    <p>IT-специалист принимает решения, которые <b>влияют на людей</b>. Иногда непонятно, как правильно.</p>
+    <div class="grid">
+      <div class="card p">
+        <h3>Приватность</h3>
+        <p>Можно ли собирать данные пользователей? Сколько? Где граница между «улучшением сервиса» и «слежкой»?</p>
+      </div>
+      <div class="card g">
+        <h3>ИИ</h3>
+        <p>Можно ли использовать данные без согласия? Кто отвечает за ошибки ИИ? Что если ИИ дискриминирует?</p>
+      </div>
+      <div class="card p">
+        <h3>Ответственность</h3>
+        <p>Что делать, если просят сделать вредную фичу — скрытую подписку или тёмный паттерн?</p>
+      </div>
+      <div class="card g">
+        <h3>Безопасность</h3>
+        <p>Что делать, если нашли уязвимость: сообщить или использовать?</p>
+      </div>
+    </div>
+    <div class="callout warn">
+      Здесь <b>нет «правильного» ответа</b> — есть дилеммы. Задача профессионала — думать о последствиях.
+    </div>
+  </section>
+
+  <!-- 5. Выгорание -->
+  <section class="slide">
+    <h2>Выгорание</h2>
+    <p>Это <b>не «усталость»</b>. Это истощение, когда работа перестаёт приносить радость и смысл.</p>
+    <div class="grid">
+      <div class="card d">
+        <h3>Причины</h3>
+        <ul>
+          <li>Переработки</li>
+          <li>Монотонность</li>
+          <li>Отсутствие роста</li>
+          <li>Конфликты</li>
+          <li>«Вечная гонка»</li>
+        </ul>
+      </div>
+      <div class="card d">
+        <h3>Признаки</h3>
+        <ul>
+          <li>Усталость, которая не проходит</li>
+          <li>Цинизм («всё равно», «зачем»)</li>
+          <li>Снижение эффективности</li>
+          <li>Проблемы со сном</li>
+          <li>Апатия</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Профилактика выгорания -->
+  <section class="slide">
+    <h2>Профилактика выгорания</h2>
+    <div class="grid3">
+      <div class="card p"><h3>Границы</h3><p>Работа — не жизнь. После работы выключайте.</p></div>
+      <div class="card g"><h3>Отдых</h3><p>Регулярный, а не «когда-нибудь».</p></div>
+      <div class="card p"><h3>Обучение</h3><p>Новое, интересное — чтобы не застрять.</p></div>
+      <div class="card g"><h3>Поддержка</h3><p>Коллеги, ментор, психолог.</p></div>
+      <div class="card p"><h3>Смысл</h3><p>Понимать, зачем вы это делаете.</p></div>
+      <div class="card n"><h3>Вывод</h3><p>Легче предотвратить, чем лечить. Это ответственность и ваша тоже.</p></div>
+    </div>
+  </section>
+
+  <!-- 7. Будущее: ИИ -->
+  <section class="slide">
+    <h2>Будущее: ИИ</h2>
+    <p><b>ИИ</b> — это инструмент, а не замена.</p>
+    <div class="grid">
+      <div class="card p">
+        <h3>Что уже есть</h3>
+        <ul>
+          <li>Автодополнение кода (Copilot)</li>
+          <li>Генерация тестов</li>
+          <li>Документация</li>
+        </ul>
+      </div>
+      <div class="card g">
+        <h3>Новые роли</h3>
+        <ul>
+          <li>Prompt-инженер</li>
+          <li>AI-инженер</li>
+          <li>Специалист по этике ИИ</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout warn">
+      <b>Что остаётся:</b> понимание, архитектура, коммуникация, этика. ИИ не думает о последствиях — это делаете вы.
+    </div>
+  </section>
+
+  <!-- 8. Интерактив 1 -->
+  <section class="slide">
+    <h2>Интерактив 1: «Карьерный трек»</h2>
+    <p>Для выбранной роли составьте <b>трек на 1–3 года</b>: цель (грейд/роль), что нужно (навыки, проекты, сертификаты), как измерять прогресс.</p>
+    <button class="reveal-btn" onclick="toggle('ans1', this)">Показать пример</button>
+    <div class="answers" id="ans1" hidden>
+      <div class="callout ok">
+        <b>Цель:</b> junior backend → middle за 1,5 года.<br>
+        <b>Что нужно:</b> pet-проект, 2 сертификата, ментор, code review, английский B2.<br>
+        <b>Измерение:</b> pet-проект на GitHub, 2 сертификата, отзыв ментора, code review в open-source.
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Интерактив 2 -->
+  <section class="slide">
+    <h2>Интерактив 2: «Этическая дилемма»</h2>
+    <div class="case"><b>1.</b> Компания просит собирать данные пользователей без согласия. Что делать?</div>
+    <div class="case"><b>2.</b> Нашли уязвимость на сайте. Сообщить или использовать?</div>
+    <div class="case"><b>3.</b> Просят уволить коллегу, чтобы освободить место. Как поступить?</div>
+    <p class="muted" style="margin-top:12px">Нет «правильного» ответа — есть последствия и ценности.</p>
+    <button class="reveal-btn" onclick="toggle('ans2', this)">Показать варианты</button>
+    <div class="answers" id="ans2" hidden>
+      <div class="callout ok">
+        <b>1.</b> Спросить зачем → предложить альтернативу → отказаться → сообщить.<br>
+        <b>2.</b> Сообщить (responsible disclosure) — использовать незаконно и неэтично.<br>
+        <b>3.</b> Понять причины → обсудить с руководством → не участвовать в несправедливости.<br>
+        Важно: думать о последствиях и быть готовым отвечать за выбор.
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Итоги курса -->
+  <section class="slide">
+    <h2>Итоги курса</h2>
+    <table>
+      <tr><th>Лекция</th><th>Тема</th><th>Ключевое</th></tr>
+      <tr><td>1</td><td>Кто такой IT-профессионал</td><td>Роли, команда, индустрия</td></tr>
+      <tr><td>2</td><td>Навыки</td><td>Hard/soft, T-shaped, обучение</td></tr>
+      <tr><td>3</td><td>Команда и процесс</td><td>Методологии, инструменты</td></tr>
+      <tr><td>4</td><td>Карьера и этика</td><td>Рост, этика, выгорание, будущее</td></tr>
+    </table>
+    <div class="callout warn">
+      <b>Сквозные идеи:</b> учиться постоянно · общаться · думать о последствиях · не выгорать.
+    </div>
+  </section>
+
+  <!-- 11. ДЗ -->
+  <section class="slide">
+    <h2>Домашнее задание</h2>
+    <h3>Задание 4.1. Карьерный план</h3>
+    <p>Составьте <b>личный карьерный план</b> на 1–3 года: цель (роль/грейд), что нужно (навыки, проекты, сертификаты), как измерять прогресс, что делать при выгорании.</p>
+    <table>
+      <tr><th>Период</th><th>Цель</th><th>Что нужно</th><th>Как измерять</th></tr>
+      <tr><td>6 мес.</td><td>Junior backend</td><td>Python, Git, pet-проект</td><td>Pet-проект на GitHub</td></tr>
+      <tr><td>1 год</td><td>Middle</td><td>Django, SQL, code review</td><td>2 сертификата, отзыв ментора</td></tr>
+      <tr><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+    </table>
+
+    <h3>Задание 4.2. Эссе «Этическая дилемма»</h3>
+    <p>Выберите одну дилемму из лекции (или свою), опишите ситуацию, варианты, последствия и что бы вы сделали. <b>7–10 предложений.</b></p>
+
+    <div class="callout ok">
+      <b>Критерии:</b> конкретность плана · осмысленность эссе · связь с темой.
+    </div>
+  </section>
+
+  <!-- 12. Финал -->
+  <section class="slide">
+    <h2>Спасибо за внимание</h2>
+    <p class="lead">Курс завершён. Вопросы?</p>
+    <div class="callout ok" style="margin-top:24px">
+      <b>Итоговый проект:</b> карьерный план + защита перед группой.
+    </div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="Назад">←</button>
+  <span class="counter" id="counter">1 / 12</span>
+  <button id="next" aria-label="Вперёд">→</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s,k) => s.classList.toggle('active', k === i));
+    counter.textContent = (i+1) + ' / ' + slides.length;
+    progress.style.width = ((i+1)/slides.length*100) + '%';
+    slides[i].scrollTop = 0;
+  }
+  document.getElementById('next').onclick = () => show(i+1);
+  document.getElementById('prev').onclick = () => show(i-1);
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight',' ','PageDown'].includes(e.key)) { e.preventDefault(); show(i+1); }
+    if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); show(i-1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length-1);
+    if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+
+  let x0 = null;
+  document.addEventListener('touchstart', e => x0 = e.touches[0].clientX, {passive:true});
+  document.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1));
+    x0 = null;
+  }, {passive:true});
+
+  function toggle(id, btn){
+    const el = document.getElementById(id);
+    el.hidden = !el.hidden;
+    btn.textContent = el.hidden ? 'Показать' : 'Скрыть';
+  }
+
+  show(0);
+</script>
+</body>
+</html>
